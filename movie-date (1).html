@@ -1,0 +1,390 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Movie Date</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Caveat:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --blush:#ffe3ec;
+    --blush-deep:#ffc9dc;
+    --hotpink:#ff5c9a;
+    --hotpink-deep:#e8397f;
+    --cream:#fff6f8;
+    --plum:#4a1942;
+    --plum-soft:#7a3d63;
+    --gold:#ffca6b;
+    --shadow: 0 12px 30px rgba(232,57,127,0.18);
+    --asphalt:#2b2b30;
+    --racing-red:#e8384f;
+    --checker-white:#f6f6f4;
+    --caution-yellow:#ffd23f;
+  }
+  *{box-sizing:border-box;}
+  html,body{height:100%;}
+  body{
+    margin:0;
+    min-height:100vh;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    font-family:'Fredoka', sans-serif;
+    color:var(--plum);
+    background:
+      radial-gradient(circle at 15% 20%, var(--blush-deep) 0%, transparent 45%),
+      radial-gradient(circle at 85% 80%, var(--blush-deep) 0%, transparent 45%),
+      var(--blush);
+    overflow-x:hidden;
+    position:relative;
+  }
+
+  /* floating hearts background */
+  .float-heart{
+    position:fixed;
+    top:-10%;
+    font-size:22px;
+    color:var(--hotpink);
+    opacity:0.35;
+    animation:drift linear infinite;
+    pointer-events:none;
+    z-index:0;
+    user-select:none;
+  }
+  @keyframes drift{
+    0%{ transform:translateY(0) rotate(0deg); }
+    100%{ transform:translateY(110vh) rotate(30deg); }
+  }
+
+  .stage{
+    position:relative;
+    z-index:1;
+    width:min(92vw, 460px);
+    padding:44px 32px;
+    background:var(--cream);
+    border-radius:28px;
+    box-shadow:var(--shadow);
+    text-align:center;
+    border:2px dashed var(--hotpink);
+    animation:pop-in 0.5s cubic-bezier(.2,1.4,.4,1);
+  }
+  @keyframes pop-in{
+    0%{ opacity:0; transform:scale(.85) translateY(20px); }
+    100%{ opacity:1; transform:scale(1) translateY(0); }
+  }
+
+  .screen{ display:none; }
+  .screen.active{ display:block; }
+
+  /* CAR THEME (rules screen only) */
+  .stage.car-mode{
+    background:var(--checker-white);
+    border:2px solid var(--racing-red);
+    position:relative;
+    overflow:hidden;
+  }
+  .stage.car-mode::before{
+    content:"";
+    position:absolute;
+    top:0; left:0; right:0;
+    height:12px;
+    background:repeating-linear-gradient(
+      90deg,
+      var(--asphalt) 0 14px,
+      var(--checker-white) 14px 28px
+    );
+  }
+  .stage.car-mode .eyebrow.car-note{
+    font-family:'Caveat', cursive;
+    font-size:22px;
+    color:var(--racing-red);
+    margin:14px 0 18px 0;
+    line-height:1.3;
+  }
+  .stage.car-mode h1{ color:var(--asphalt); }
+  .stage.car-mode .rules-list li{
+    background:#efefee;
+    border-left:5px solid var(--racing-red);
+    border-radius:8px;
+  }
+  .stage.car-mode .rules-list .num{
+    background:var(--racing-red);
+    border-radius:6px;
+  }
+  .stage.car-mode button.primary{
+    background:linear-gradient(135deg, var(--racing-red), #b8232f);
+    box-shadow:0 8px 18px rgba(232,56,79,0.35);
+  }
+
+  .eyebrow{
+    font-family:'Caveat', cursive;
+    font-size:22px;
+    color:var(--hotpink-deep);
+    margin:0 0 4px 0;
+    letter-spacing:0.5px;
+  }
+  h1{
+    font-size:42px;
+    margin:0 0 10px 0;
+    color:var(--hotpink-deep);
+    line-height:1.1;
+  }
+  h1 .accent{ color:var(--gold); text-shadow: 1px 1px 0 var(--hotpink-deep); }
+  p.sub{
+    font-size:16px;
+    color:var(--plum-soft);
+    margin:0 0 28px 0;
+  }
+
+  .ticket-icon{
+    font-size:54px;
+    margin-bottom:6px;
+    display:inline-block;
+    animation:sway 3s ease-in-out infinite;
+  }
+  @keyframes sway{
+    0%,100%{ transform:rotate(-6deg); }
+    50%{ transform:rotate(6deg); }
+  }
+
+  button.primary{
+    font-family:'Fredoka', sans-serif;
+    font-weight:600;
+    font-size:17px;
+    color:#fff;
+    background:linear-gradient(135deg, var(--hotpink), var(--hotpink-deep));
+    border:none;
+    padding:14px 34px;
+    border-radius:999px;
+    cursor:pointer;
+    box-shadow:0 8px 18px rgba(232,57,127,0.35);
+    transition:transform .15s ease, box-shadow .15s ease;
+  }
+  button.primary:hover{
+    transform:translateY(-2px) scale(1.03);
+    box-shadow:0 12px 22px rgba(232,57,127,0.45);
+  }
+  button.primary:active{ transform:translateY(0) scale(0.98); }
+
+  /* RULES SCREEN */
+  .rules-list{
+    list-style:none;
+    padding:0;
+    margin:0 0 28px 0;
+    text-align:left;
+    display:flex;
+    flex-direction:column;
+    gap:12px;
+  }
+  .rules-list li{
+    display:flex;
+    align-items:flex-start;
+    gap:12px;
+    background:var(--blush);
+    border-radius:14px;
+    padding:12px 14px;
+    font-size:15px;
+    color:var(--plum);
+  }
+  .rules-list .num{
+    flex:none;
+    width:26px; height:26px;
+    border-radius:50%;
+    background:var(--hotpink-deep);
+    color:#fff;
+    font-size:13px;
+    font-weight:600;
+    display:flex; align-items:center; justify-content:center;
+  }
+
+  /* INVITE SCREEN */
+  .invite-name{
+    font-family:'Caveat', cursive;
+    font-weight:700;
+    font-size:56px;
+    color:var(--hotpink-deep);
+    margin:0 0 6px 0;
+    line-height:1;
+  }
+  .invite-q{
+    font-size:19px;
+    margin:0 0 30px 0;
+    color:var(--plum);
+  }
+  .btn-row{
+    display:flex;
+    gap:16px;
+    justify-content:center;
+    align-items:center;
+    min-height:56px;
+    position:relative;
+  }
+  button.no{
+    font-family:'Fredoka', sans-serif;
+    font-weight:500;
+    font-size:15px;
+    color:var(--plum-soft);
+    background:#fff;
+    border:2px solid var(--blush-deep);
+    padding:12px 24px;
+    border-radius:999px;
+    cursor:pointer;
+    position:relative;
+    transition:transform .12s ease;
+  }
+  .no-wrap{
+    position:relative;
+    display:inline-block;
+  }
+
+  /* MEET SCREEN */
+  .meet-icon{ font-size:50px; margin-bottom:10px; }
+
+  footer.hint{
+    margin-top:22px;
+    font-size:12px;
+    color:var(--plum-soft);
+    opacity:0.6;
+  }
+
+  @media (max-width:420px){
+    h1{ font-size:34px; }
+    .invite-name{ font-size:44px; }
+    .stage{ padding:34px 22px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="stage">
+
+  <!-- SCREEN 1: LANDING -->
+  <section class="screen active" id="screen-landing">
+    <div class="ticket-icon">🎀</div>
+    <p class="eyebrow">you've got an invitation</p>
+    <h1>Movie <span class="accent">Date</span> 🎬</h1>
+    <p class="sub">grab your snacks, dim the lights,<br>this one's just for us.</p>
+    <button class="primary" onclick="goTo('screen-rules')">Open Invitation</button>
+  </section>
+
+  <!-- SCREEN 2: RULES -->
+  <section class="screen" id="screen-rules">
+    <p class="eyebrow car-note">i know you love cars 🏎️<br>but unfortunately, we are not watching anything related to cars.</p>
+    <h1 style="font-size:32px;">The Rules 🏁</h1>
+    <ul class="rules-list">
+      <li><span class="num">1</span> Watch the whole movie, no dipping out early.</li>
+      <li><span class="num">2</span> No asking "what's happening" every five minutes.</li>
+      <li><span class="num">3</span> There will be one interval, use it well.</li>
+      <li><span class="num">4</span> Camera stays on, I want to see that face.</li>
+      <li><span class="num">5</span> Bring your laptop and your full attention.</li>
+    </ul>
+    <button class="primary" onclick="goTo('screen-invite')">I Agree</button>
+  </section>
+
+  <!-- SCREEN 3: INVITE -->
+  <section class="screen" id="screen-invite">
+    <p class="eyebrow">this date is with</p>
+    <h1 class="invite-name" id="inviteName">Someone</h1>
+    <p class="invite-q">wanna join me? 🥺</p>
+    <div class="btn-row" id="btnRow">
+      <div class="no-wrap" id="noWrap">
+        <button class="no" id="noBtn" onclick="dodgeNo()" onmouseenter="dodgeNo()">no</button>
+      </div>
+      <button class="primary" id="yesBtn" onclick="onYes()">yes</button>
+    </div>
+  </section>
+
+  <!-- SCREEN 4: MEET LINK -->
+  <section class="screen" id="screen-meet">
+    <div class="meet-icon">🍿</div>
+    <p class="eyebrow">yay, see you there</p>
+    <h1 style="font-size:30px;">Let's Watch</h1>
+    <p class="sub">tap below whenever you're ready, i'll be waiting.</p>
+    <button class="primary" id="meetBtn" onclick="joinMeet()">Join the Call</button>
+  </section>
+
+</div>
+
+<footer class="hint" style="position:fixed;bottom:10px;left:0;right:0;">made with 🩷</footer>
+
+<script>
+  /* ============================================
+     EDIT THESE TWO LINES TO CUSTOMIZE THE PAGE
+     (or pass ?name=JP&meet=https://meet.google.com/xxx in the URL)
+     ============================================ */
+  const CONFIG = {
+    name: "JP",
+    meetLink: "https://meet.google.com/new"
+  };
+
+  // allow URL overrides: yoursite.html?name=JP&meet=https://meet.google.com/abc-defg-hij
+  const params = new URLSearchParams(window.location.search);
+  if (params.get('name')) CONFIG.name = params.get('name');
+  if (params.get('meet')) CONFIG.meetLink = params.get('meet');
+
+  document.getElementById('inviteName').textContent = CONFIG.name;
+
+  function goTo(id){
+    document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+    document.getElementById(id).classList.add('active');
+    const stage = document.querySelector('.stage');
+    stage.classList.toggle('car-mode', id === 'screen-rules');
+  }
+
+  function dodgeNo(){
+    const wrap = document.getElementById('noWrap');
+    const btn = document.getElementById('noBtn');
+    const maxX = 90, maxY = 50;
+    const x = (Math.random() * 2 - 1) * maxX;
+    const y = (Math.random() * 2 - 1) * maxY;
+    wrap.style.transform = `translate(${x}px, ${y}px)`;
+    btn.style.transition = 'transform .18s ease';
+    // shrink it a little each time so yes clearly wins
+    const scale = Math.max(0.55, parseFloat(btn.dataset.scale || 1) - 0.08);
+    btn.dataset.scale = scale;
+    btn.style.transform = `scale(${scale})`;
+  }
+
+  function onYes(){
+    burstHearts();
+    setTimeout(() => goTo('screen-meet'), 700);
+  }
+
+  function joinMeet(){
+    window.location.href = CONFIG.meetLink;
+  }
+
+  function burstHearts(){
+    const emojis = ['💗','💕','🎀','✨','💖'];
+    for(let i=0;i<24;i++){
+      const el = document.createElement('div');
+      el.className = 'float-heart';
+      el.textContent = emojis[Math.floor(Math.random()*emojis.length)];
+      el.style.left = Math.random()*100 + 'vw';
+      el.style.top = '-40px';
+      el.style.fontSize = (16 + Math.random()*18) + 'px';
+      el.style.animationDuration = (2.5 + Math.random()*2) + 's';
+      document.body.appendChild(el);
+      setTimeout(() => el.remove(), 5000);
+    }
+  }
+
+  // gentle ambient hearts on load
+  (function ambient(){
+    const emojis = ['🎀','💗','🍿','✨'];
+    setInterval(() => {
+      const el = document.createElement('div');
+      el.className = 'float-heart';
+      el.textContent = emojis[Math.floor(Math.random()*emojis.length)];
+      el.style.left = Math.random()*100 + 'vw';
+      el.style.animationDuration = (8 + Math.random()*6) + 's';
+      el.style.fontSize = (16 + Math.random()*10) + 'px';
+      document.body.appendChild(el);
+      setTimeout(() => el.remove(), 15000);
+    }, 1800);
+  })();
+</script>
+
+</body>
+</html>
